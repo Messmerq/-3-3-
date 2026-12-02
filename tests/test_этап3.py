@@ -4,25 +4,25 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
-from xml.etree import ElementTree as ET
+from xml.etree import ElementTree as et
 
-КОРЕНЬ = Path(__file__).resolve().parents[1]
+KOREN_ = Path(__file__).resolve().parents[1]
 
 
-class ЭтапТретий(unittest.TestCase):
+class EtapTretiy(unittest.TestCase):
     """Выполнить программу копирования от исходного текста до XML."""
 
-    def test_копирование_через_cli(self):
-        with tempfile.TemporaryDirectory() as папка:
-            код = Path(папка) / 'код.bin'
-            дамп = Path(папка) / 'память.xml'
-            источник = КОРЕНЬ / 'examples/копирование.asm'
-            сборка = [sys.executable, str(КОРЕНЬ / 'src/assembler.py'),
-                      str(источник), str(код)]
-            выполнение = [sys.executable, str(КОРЕНЬ / 'src/vm.py'),
-                          str(код), str(дамп), '20', '22']
-            subprocess.run(сборка, check=True, capture_output=True)
-            subprocess.run(выполнение, check=True, capture_output=True)
-            записи = ET.parse(дамп).getroot().findall('ячейка')
-            self.assertEqual([x.get('значение') for x in записи],
+    def test_kopirovanie_cherez_cli(self):
+        with tempfile.TemporaryDirectory() as papka:
+            kod = Path(papka) / 'код.bin'
+            damp = Path(papka) / 'память.xml'
+            istochnik = KOREN_ / 'examples/копирование.asm'
+            sborka = [sys.executable, str(KOREN_ / 'src/assembler.py'),
+                      str(istochnik), str(kod)]
+            vypolnenie = [sys.executable, str(KOREN_ / 'src/vm.py'),
+                          str(kod), str(damp), '20', '22']
+            subprocess.run(sborka, check=True, capture_output=True)
+            subprocess.run(vypolnenie, check=True, capture_output=True)
+            zapisi = et.parse(damp).getroot().findall('ячейка')
+            self.assertEqual([x.get('значение') for x in zapisi],
                              ['7', '42', '223'])

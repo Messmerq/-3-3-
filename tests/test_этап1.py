@@ -4,19 +4,19 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
-from assembler import ОшибкаАссемблера, разобрать
+from assembler import OshibkaAssemblera, razobrat_
 
 
-class ЭтапПервый(unittest.TestCase):
+class EtapPervyy(unittest.TestCase):
     """Разбор входного языка и проверка его полей."""
 
-    def test_поля_команд(self):
-        команды = разобрать('конст 99 ; комментарий\nчитать\n'
+    def test_polya_komand(self):
+        komandy = razobrat_('конст 99 ; комментарий\nчитать\n'
                             'записать 22\nи')
-        поля = [(команда.формат.код, команда.операнд)
-                for команда in команды]
-        self.assertEqual(поля, [(6, 99), (119, 0), (12, 22), (116, 0)])
+        polya = [(komanda.format.kod, komanda.operand)
+                for komanda in komandy]
+        self.assertEqual(polya, [(6, 99), (119, 0), (12, 22), (116, 0)])
 
-    def test_номер_ошибочной_строки(self):
-        with self.assertRaisesRegex(ОшибкаАссемблера, 'строка 2'):
-            разобрать('КОНСТ 1\nЗАПИСАТЬ 32')
+    def test_nomer_oshibochnoy_stroki(self):
+        with self.assertRaisesRegex(OshibkaAssemblera, 'строка 2'):
+            razobrat_('КОНСТ 1\nЗАПИСАТЬ 32')
