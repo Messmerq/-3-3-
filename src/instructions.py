@@ -3,31 +3,31 @@ from dataclasses import dataclass
 
 
 @dataclass(frozen=True)
-class Формат:
+class Format:
     """Код операции, размер в байтах и число битов операнда."""
-    код: int
-    размер: int
-    биты: int = 0
+    kod: int
+    razmer: int
+    bity: int = 0
 
 
-ФОРМАТЫ = {
-    'КОНСТ': Формат(6, 4, 19),
-    'ЧИТАТЬ': Формат(119, 1),
-    'ЗАПИСАТЬ': Формат(12, 2, 5),
-    'И': Формат(116, 1),
+FORMATY = {
+    'КОНСТ': Format(6, 4, 19),
+    'ЧИТАТЬ': Format(119, 1),
+    'ЗАПИСАТЬ': Format(12, 2, 5),
+    'И': Format(116, 1),
 }
-ПО_КОДУ = {формат.код: (имя, формат)
-           for имя, формат in ФОРМАТЫ.items()}
-МАСКА_КОДА = (1 << 7) - 1
+PO_KODU = {format.kod: (imya, format)
+           for imya, format in FORMATY.items()}
+MASKA_KODA = (1 << 7) - 1
 
 
 @dataclass(frozen=True)
-class Команда:
+class Komanda:
     """Промежуточное представление одной команды."""
-    имя: str
-    операнд: int = 0
+    imya: str
+    operand: int = 0
 
     @property
-    def формат(self):
+    def format(self):
         """Вернуть формат команды."""
-        return ФОРМАТЫ[self.имя]
+        return FORMATY[self.imya]

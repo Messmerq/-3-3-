@@ -2,113 +2,113 @@
 import argparse
 import sys
 from pathlib import Path
-from xml.etree import ElementTree as ET
+from xml.etree import ElementTree as et
 
-from instructions import Команда, МАСКА_КОДА, ПО_КОДУ
+from instructions import Komanda, MASKA_KODA, PO_KODU
 
-РАЗМЕР_ПАМЯТИ = 1024
+RAZMER_PAMYATI = 1024
 
 
-class ОшибкаУВМ(ValueError):
+class OshibkaUVM(ValueError):
     """Некорректная команда или состояние виртуальной машины."""
 
 
-def декодировать(код, позиция):
+def dekodirovat_(kod, pozitsiya):
     """Считать одну команду и вернуть её с позицией следующей команды."""
-    opcode = код[позиция] & МАСКА_КОДА
-    if opcode not in ПО_КОДУ:
-        raise ОшибкаУВМ(f'неизвестный код {opcode} по адресу {позиция}')
-    имя, формат = ПО_КОДУ[opcode]
-    конец = позиция + формат.размер
-    if конец > len(код):
-        raise ОшибкаУВМ(f'неполная команда по адресу {позиция}')
-    слово = int.from_bytes(код[позиция:конец], byteorder='little')
-    занято = 7 + формат.биты
-    if слово >> занято:
-        raise ОшибкаУВМ(f'ненулевые резервные биты по адресу {позиция}')
-    return Команда(имя, слово >> 7), конец
+    opcode = kod[pozitsiya] & MASKA_KODA
+    if opcode not in PO_KODU:
+        raise OshibkaUVM(f'неизвестный код {opcode} по адресу {pozitsiya}')
+    imya, format = PO_KODU[opcode]
+    konets = pozitsiya + format.razmer
+    if konets > len(kod):
+        raise OshibkaUVM(f'неполная команда по адресу {pozitsiya}')
+    slovo = int.from_bytes(kod[pozitsiya:konets], byteorder='little')
+    zanyato = 7 + format.bity
+    if slovo >> zanyato:
+        raise OshibkaUVM(f'ненулевые резервные биты по адресу {pozitsiya}')
+    return Komanda(imya, slovo >> 7), konets
 
 
-class Машина:
+class Mashina:
     """Стековая машина с независимыми памятью команд и памятью данных."""
 
-    def __init__(self, код, размер=РАЗМЕР_ПАМЯТИ):
-        self.код = код
-        self.память = [0] * размер
-        self.стек = []
-        self.позиция = 0
+    def __init__(self, kod, razmer=RAZMER_PAMYATI):
+        self.kod = kod
+        self.pamyat_ = [0] * razmer
+        self.stek = []
+        self.pozitsiya = 0
 
-    def адрес(self, адрес):
+    def adres(self, adres):
         """Проверить адрес ячейки памяти."""
-        if not 0 <= адрес < len(self.память):
-            raise ОшибкаУВМ(f'адрес памяти вне диапазона: {адрес}')
-        return адрес
+        if not 0 <= adres < len(self.pamyat_):
+            raise OshibkaUVM(f'адрес памяти вне диапазона: {adres}')
+        return adres
 
-    def взять(self):
+    def vzyat_(self):
         """Снять число с вершины стека."""
-        if not self.стек:
-            raise ОшибкаУВМ('недостаточно значений на стеке')
-        return self.стек.pop()
+        if not self.stek:
+            raise OshibkaUVM('недостаточно значений на стеке')
+        return self.stek.pop()
 
-    def выполнить(self, команда):
+    def vypolnit_(self, komanda):
         """Выполнить одну декодированную команду."""
-        действия = {'КОНСТ': self.константа, 'ЧИТАТЬ': self.читать,
-                    'ЗАПИСАТЬ': self.записать, 'И': self.и}
-        действия[команда.имя](команда.операнд)
+        deystviya = {'КОНСТ': self.konstanta, 'ЧИТАТЬ': self.chitat_,
+                    'ЗАПИСАТЬ': self.zapisat_, 'И': self.i}
+        deystviya[komanda.imya](komanda.operand)
 
-    def константа(self, значение):
+    def konstanta(self, znachenie):
         """Положить константу на стек."""
-        self.стек.append(значение)
+        self.stek.append(znachenie)
 
-    def читать(self, _):
+    def chitat_(self, _):
         """Заменить адрес на стеке значением из памяти."""
-        self.стек.append(self.память[self.адрес(self.взять())])
+        self.stek.append(self.pamyat_[self.adres(self.vzyat_())])
 
-    def записать(self, смещение):
+    def zapisat_(self, smeshchenie):
         """Снять значение, затем адрес и записать по адресу со смещением."""
-        значение = self.взять()
-        адрес = self.адрес(self.взять() + смещение)
-        self.память[адрес] = значение
+        znachenie = self.vzyat_()
+        adres = self.adres(self.vzyat_() + smeshchenie)
+        self.pamyat_[adres] = znachenie
 
-    def и(self, _):
+    def i(self, _):
         """Заменить два операнда результатом побитового И."""
-        правый = self.взять()
-        левый = self.взять()
-        self.стек.append(левый & правый)
+        pravyy = self.vzyat_()
+        levyy = self.vzyat_()
+        self.stek.append(levyy & pravyy)
 
-    def запустить(self):
+    def zapustit_(self):
         """Выполнять команды последовательно до конца памяти команд."""
-        while self.позиция < len(self.код):
-            команда, self.позиция = декодировать(self.код, self.позиция)
-            self.выполнить(команда)
+        while self.pozitsiya < len(self.kod):
+            komanda, self.pozitsiya = dekodirovat_(self.kod, self.pozitsiya)
+            self.vypolnit_(komanda)
 
 
-def сохранить_дамп(память, начало, конец, путь):
+def sokhranit__damp(pamyat_, nachalo, konets, put_):
     """Сохранить включительный диапазон адресов в формате XML."""
-    if not 0 <= начало <= конец < len(память):
-        raise ОшибкаУВМ('некорректный диапазон дампа')
-    корень = ET.Element('память', начало=str(начало), конец=str(конец))
-    for адрес in range(начало, конец + 1):
-        ET.SubElement(корень, 'ячейка', адрес=str(адрес),
-                      значение=str(память[адрес]))
-    ET.indent(корень, space='  ')
-    ET.ElementTree(корень).write(путь, encoding='utf-8', xml_declaration=True)
+    if not 0 <= nachalo <= konets < len(pamyat_):
+        raise OshibkaUVM('некорректный диапазон дампа')
+    koren_ = et.Element('память', {'начало': str(nachalo), 'конец': str(konets)})
+    for adres in range(nachalo, konets + 1):
+        et.SubElement(koren_, 'ячейка', {
+            'адрес': str(adres), 'значение': str(pamyat_[adres])})
+    et.indent(koren_, space='  ')
+    et.ElementTree(koren_).write(put_, encoding='utf-8', xml_declaration=True)
 
 
 def main(argv=None):
     """Выполнить программу и сохранить указанный диапазон памяти."""
-    парсер = argparse.ArgumentParser(description=__doc__)
-    парсер.add_argument('программа', help='двоичный файл программы')
-    парсер.add_argument('дамп', help='путь к XML-файлу памяти')
-    парсер.add_argument('начало', type=int, help='первый адрес включительно')
-    парсер.add_argument('конец', type=int, help='последний адрес включительно')
-    args = парсер.parse_args(argv)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('programma', help='двоичный файл программы')
+    parser.add_argument('damp', help='путь к XML-файлу памяти')
+    parser.add_argument('nachalo', type=int, help='первый адрес включительно')
+    parser.add_argument('konets', type=int, help='последний адрес включительно')
+    args = parser.parse_args(argv)
     try:
-        машина = Машина(Path(args.программа).read_bytes())
-        машина.запустить()
-        сохранить_дамп(машина.память, args.начало, args.конец, args.дамп)
-    except (OSError, ОшибкаУВМ) as ошибка:
-        print(f'Ошибка интерпретатора: {ошибка}', file=sys.stderr)
+        mashina = Mashina(Path(args.programma).read_bytes())
+        mashina.zapustit_()
+        sokhranit__damp(mashina.pamyat_, args.nachalo, args.konets, args.damp)
+    except (OSError, OshibkaUVM) as oshibka:
+        print(f'Ошибка интерпретатора: {oshibka}', file=sys.stderr)
         return 1
     return 0
 

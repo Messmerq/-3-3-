@@ -3,92 +3,92 @@ import argparse
 import sys
 from pathlib import Path
 
-from instructions import Команда, ФОРМАТЫ
+from instructions import Komanda, FORMATY
 
 
-class ОшибкаАссемблера(ValueError):
+class OshibkaAssemblera(ValueError):
     """Неверная команда или недопустимый операнд."""
 
 
-def разобрать_строку(строка, номер):
+def razobrat__stroku(stroka, nomer):
     """Прочитать команду, проверяя мнемонику и диапазон операнда."""
-    текст = строка.split(';', 1)[0].strip()
-    if not текст:
+    tekst = stroka.split(';', 1)[0].strip()
+    if not tekst:
         return None
-    части = текст.upper().split()
-    имя = части[0]
-    if имя not in ФОРМАТЫ:
-        raise ОшибкаАссемблера(f'строка {номер}: неизвестная команда {имя}')
-    формат = ФОРМАТЫ[имя]
-    ожидалось = 2 if формат.биты else 1
-    if len(части) != ожидалось:
-        raise ОшибкаАссемблера(f'строка {номер}: неверное число аргументов')
-    операнд = 0
-    if формат.биты:
-        операнд = прочитать_операнд(части[1], формат.биты, номер)
-    return Команда(имя, операнд)
+    chasti = tekst.upper().split()
+    imya = chasti[0]
+    if imya not in FORMATY:
+        raise OshibkaAssemblera(f'строка {nomer}: неизвестная команда {imya}')
+    format = FORMATY[imya]
+    ozhidalos_ = 2 if format.bity else 1
+    if len(chasti) != ozhidalos_:
+        raise OshibkaAssemblera(f'строка {nomer}: неверное число аргументов')
+    operand = 0
+    if format.bity:
+        operand = prochitat__operand(chasti[1], format.bity, nomer)
+    return Komanda(imya, operand)
 
 
-def прочитать_операнд(текст, биты, номер):
+def prochitat__operand(tekst, bity, nomer):
     """Прочитать целое десятичное или шестнадцатеричное число."""
     try:
-        число = int(текст, 0) if текст.startswith('0X') else int(текст, 10)
-    except ValueError as ошибка:
-        raise ОшибкаАссемблера(f'строка {номер}: неверное число') from ошибка
-    if not 0 <= число < (1 << биты):
-        raise ОшибкаАссемблера(f'строка {номер}: операнд вне диапазона')
-    return число
+        chislo = int(tekst, 0) if tekst.startswith('0X') else int(tekst, 10)
+    except ValueError as oshibka:
+        raise OshibkaAssemblera(f'строка {nomer}: неверное число') from oshibka
+    if not 0 <= chislo < (1 << bity):
+        raise OshibkaAssemblera(f'строка {nomer}: операнд вне диапазона')
+    return chislo
 
 
-def разобрать(текст):
+def razobrat_(tekst):
     """Преобразовать исходный текст в список команд."""
-    команды = []
-    for номер, строка in enumerate(текст.splitlines(), 1):
-        команда = разобрать_строку(строка, номер)
-        if команда is not None:
-            команды.append(команда)
-    return команды
+    komandy = []
+    for nomer, stroka in enumerate(tekst.splitlines(), 1):
+        komanda = razobrat__stroku(stroka, nomer)
+        if komanda is not None:
+            komandy.append(komanda)
+    return komandy
 
 
-def кодировать(команда):
+def kodirovat_(komanda):
     """Упаковать поля A и B в little-endian машинную команду."""
-    формат = команда.формат
-    слово = формат.код | (команда.операнд << 7)
-    return слово.to_bytes(формат.размер, byteorder='little')
+    format = komanda.format
+    slovo = format.kod | (komanda.operand << 7)
+    return slovo.to_bytes(format.razmer, byteorder='little')
 
 
-def ассемблировать(команды):
+def assemblirovat_(komandy):
     """Закодировать список команд в последовательность байтов."""
-    return b''.join(кодировать(команда) for команда in команды)
+    return b''.join(kodirovat_(komanda) for komanda in komandy)
 
 
 def main(argv=None):
     """Прочитать исходный файл и сохранить машинный код."""
-    парсер = argparse.ArgumentParser(description=__doc__)
-    парсер.add_argument('источник', help='путь к тексту программы')
-    парсер.add_argument('результат', help='путь к двоичному файлу')
-    парсер.add_argument('--тест', action='store_true',
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('istochnik', help='путь к тексту программы')
+    parser.add_argument('rezul_tat', help='путь к двоичному файлу')
+    parser.add_argument('--тест', dest='test', action='store_true',
                          help='показать поля и байты')
-    args = парсер.parse_args(argv)
+    args = parser.parse_args(argv)
     try:
-        команды = разобрать(Path(args.источник).read_text(encoding='utf-8'))
-        код = ассемблировать(команды)
-        Path(args.результат).write_bytes(код)
-        показать_результат(команды, args.тест)
-    except (OSError, UnicodeError, ОшибкаАссемблера) as ошибка:
-        print(f'Ошибка ассемблера: {ошибка}', file=sys.stderr)
+        komandy = razobrat_(Path(args.istochnik).read_text(encoding='utf-8'))
+        kod = assemblirovat_(komandy)
+        Path(args.rezul_tat).write_bytes(kod)
+        pokazat__rezul_tat(komandy, args.test)
+    except (OSError, UnicodeError, OshibkaAssemblera) as oshibka:
+        print(f'Ошибка ассемблера: {oshibka}', file=sys.stderr)
         return 1
     return 0
 
 
-def показать_результат(команды, тест):
+def pokazat__rezul_tat(komandy, test):
     """Вывести число команд и по запросу поля и байты каждой команды."""
-    print(f'Ассемблировано команд: {len(команды)}')
-    if тест:
-        for команда in команды:
-            байты = ', '.join(f'0x{байт:02X}' for байт in кодировать(команда))
-            поле = f', B={команда.операнд}' if команда.формат.биты else ''
-            print(f'{команда.имя}: A={команда.формат.код}{поле}; {байты}')
+    print(f'Ассемблировано команд: {len(komandy)}')
+    if test:
+        for komanda in komandy:
+            bayty = ', '.join(f'0x{bayt:02X}' for bayt in kodirovat_(komanda))
+            pole = f', B={komanda.operand}' if komanda.format.bity else ''
+            print(f'{komanda.imya}: A={komanda.format.kod}{pole}; {bayty}')
 
 
 if __name__ == '__main__':
