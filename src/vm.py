@@ -87,7 +87,8 @@ def sokhranit__damp(pamyat_, nachalo, konets, put_):
     """Сохранить включительный диапазон адресов в формате XML."""
     if not 0 <= nachalo <= konets < len(pamyat_):
         raise OshibkaUVM('некорректный диапазон дампа')
-    koren_ = et.Element('память', {'начало': str(nachalo), 'конец': str(konets)})
+    atributy = {'начало': str(nachalo), 'конец': str(konets)}
+    koren_ = et.Element('память', atributy)
     for adres in range(nachalo, konets + 1):
         et.SubElement(koren_, 'ячейка', {
             'адрес': str(adres), 'значение': str(pamyat_[adres])})
